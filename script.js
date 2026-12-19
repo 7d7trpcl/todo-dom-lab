@@ -39,15 +39,7 @@ function hideError() {
 
 
 // ---------- Étape 3 : Construire une tâche (À MOITIÉ FAIT) ----------
-// createTodoItem retourne un <li> avec cette structure :
-//
-//   <li class="completed">            <- classe seulement si `completed` est vrai
-//     <input type="checkbox" />       <- cochée seulement si `completed` est vrai
-//     <span class="todo-text">texte</span>
-//     <button class="delete-btn" type="button">✕</button>
-//   </li>
-//
-// N'utilise PAS innerHTML avec le texte de l'utilisateur (voir question bonus 1 dans SUJET.md).
+// ---------- Étape 3 : Construire une tâche (À MOITIÉ FAIT) ----------
 function createTodoItem(text, completed = false) {
   const li = document.createElement("li");
   if (completed) {
@@ -71,40 +63,28 @@ function createTodoItem(text, completed = false) {
 
   return li;
 }
-  // TODO : si `completed` est vrai, ajoute la classe "completed" au li (classList.add)
-
-  const checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-  // TODO : règle checkbox.checked pour qu'elle corresponde à `completed`
-
-  const span = document.createElement("span");
-  span.className = "todo-text";
-  // TODO : mets `text` dans le span (utilise textContent, pas innerHTML)
-
-  // TODO : crée le <button> de suppression :
-  //   - className "delete-btn"
-  //   - type "button"
-  //   - textContent "✕"
-
-  // TODO : ajoute la checkbox, le span et le bouton au li (li.append(...))
-
-  return li;
-}
 
 
 // ---------- Étape 4 : Gérer la soumission du formulaire (structure fournie) ----------
 form.addEventListener("submit", (event) => {
-  // TODO : appelle event.preventDefault() pour éviter le rechargement de la page
+  event.preventDefault();
 
-  // TODO : lis input.value et nettoie-le avec trim()
+  const text = input.value.trim();
 
-  // TODO : si le texte est vide -> showError("Veuillez saisir une tâche.") puis return
+  if (text === "") {
+    showError("Veuillez saisir une tâche.");
+    return;
+  }
 
-  // TODO : sinon :
-  //   1. hideError()
-  //   2. crée la tâche avec createTodoItem(...) et ajoute-la à `list` (appendChild)
-  //   3. vide l'input (input.value = "") et redonne-lui le focus (input.focus())
-  //   4. updateCounter() et saveTodos()
+  hideError();
+  const item = createTodoItem(text, false);
+  list.appendChild(item);
+
+  input.value = "";
+  input.focus();
+
+  updateCounter();
+  saveTodos();
 });
 
 
