@@ -50,6 +50,27 @@ function hideError() {
 // N'utilise PAS innerHTML avec le texte de l'utilisateur (voir question bonus 1 dans SUJET.md).
 function createTodoItem(text, completed = false) {
   const li = document.createElement("li");
+  if (completed) {
+    li.classList.add("completed");
+  }
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = completed;
+
+  const span = document.createElement("span");
+  span.className = "todo-text";
+  span.textContent = text;
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.className = "delete-btn";
+  deleteBtn.type = "button";
+  deleteBtn.textContent = "✕";
+
+  li.append(checkbox, span, deleteBtn);
+
+  return li;
+}
   // TODO : si `completed` est vrai, ajoute la classe "completed" au li (classList.add)
 
   const checkbox = document.createElement("input");
