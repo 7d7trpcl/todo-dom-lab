@@ -93,16 +93,20 @@ form.addEventListener("submit", (event) => {
 // event.target est l'élément sur lequel on a réellement cliqué.
 
 list.addEventListener("click", (event) => {
-  // TODO : si event.target a la classe "delete-btn" (classList.contains) :
-  //   1. supprime son <li> parent  ->  event.target.closest("li").remove()
-  //   2. updateCounter() et saveTodos()
+  if (event.target.classList.contains("delete-btn")) {
+    event.target.closest("li").remove();
+    updateCounter();
+    saveTodos();
+  }
 });
 
 list.addEventListener("change", (event) => {
-  // TODO : si event.target est une checkbox (event.target.type === "checkbox") :
-  //   1. bascule la classe "completed" sur son <li> :
-  //        event.target.closest("li").classList.toggle("completed", event.target.checked)
-  //   2. updateCounter() et saveTodos()
+  if (event.target.type === "checkbox") {
+    const li = event.target.closest("li");
+    li.classList.toggle("completed", event.target.checked);
+    updateCounter();
+    saveTodos();
+  }
 });
 
 
@@ -111,18 +115,16 @@ list.addEventListener("change", (event) => {
 function updateCounter() {
   // Nombre de tâches NON terminées :
   const remaining = list.querySelectorAll("li:not(.completed)").length;
-
-  // TODO : écris le texte dans `counter` (textContent).
-  //        Utilise "tâche restante" quand remaining vaut 0 ou 1, "tâches restantes" sinon.
+  const label = remaining <= 1 ? "tâche restante" : "tâches restantes";
+  counter.textContent = `${remaining} ${label}`;
 }
 
 
 // ---------- Étape 7 : Supprimer les tâches terminées (structure fournie) ----------
 clearBtn.addEventListener("click", () => {
-  // TODO : sélectionne tous les li.completed (querySelectorAll) et supprime-les un par un
-  //        (forEach + remove())
-
-  // TODO : updateCounter() et saveTodos()
+  list.querySelectorAll("li.completed").forEach((li) => li.remove());
+  updateCounter();
+  saveTodos();
 });
 
 
@@ -133,24 +135,34 @@ clearBtn.addEventListener("click", () => {
 // Vérifie le résultat dans DevTools > Application > Local Storage.
 
 function saveTodos() {
-  // Construis un tableau du type : [{ text: "Acheter du lait", completed: false }, ...]
   const todos = [];
 
-  // TODO : parcours list.querySelectorAll("li") et, pour chaque <li>, ajoute un objet (push) :
-  //   text      -> le texte de son élément ".todo-text"
-  //   completed -> le <li> a-t-il la classe "completed" ?
+  list.querySelectorAll("li").forEach((li) => {
+    const text = li.querySelector(".todo-text").textContent;
+    const completed = li.classList.contains("completed");
+    todos.push({ text, completed });
+  });
 
-  // TODO : sauvegarde-le : localStorage.setItem(STORAGE_KEY, JSON.stringify(todos))
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
 }
 
 function loadTodos() {
   const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw === null) return; // rien n'a encore été sauvegardé
+  if (raw === null) return;
 
-  // TODO : JSON.parse(raw) redonne le tableau d'objets { text, completed }.
-  //        Pour chaque objet, ajoute createTodoItem(text, completed) à `list`.
-  //        Entoure le parsing d'un try/catch : des données corrompues ne doivent pas
-  //        faire planter l'appli (affiche l'erreur avec console.error et supprime la clé).
+  try {
+    const todos = JSON.parse(raw);
+    if (!Array.isArray(todos)) return;
+
+    todos.forEach((todo) => {
+      if (todo && typeof todo.text === "string") {
+        list.appendChild(createTodoItem(todo.text, Boolean(todo.completed)));
+      }
+    });
+  } catch (error) {
+    console.error("Failed to parse saved todos:", error);
+    localStorage.removeItem(STORAGE_KEY);
+  }
 }
 
 
